@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Master Pro - Générateur de CV Professionnel</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Flatpickr pour le date picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/fr.js"></script>
+
+    <!-- jsPDF et html2canvas pour l'export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Styles personnalisés -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Configuration Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'playfair': ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="font-inter bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 min-h-screen">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="header-glass sticky top-0 z-50">
+        <div class="max-w-[1920px] mx-auto px-6 py-3">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-11 h-11 bg-gradient-to-br from-slate-800 to-slate-600 rounded-xl flex items-center justify-center shadow-lg">
+                        <i class="fas fa-file-contract text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-800">CV Master <span class="text-blue-600">Pro</span>
+                        </h1>
+                        <p class="text-xs text-slate-500">Générateur Professionnel</p>
+                    </div>
+                </div>
+
+                <!-- Contrôles centraux -->
+                <div class="flex items-center gap-3 flex-wrap">
+
+                    <!-- Sélecteur de langue -->
+                    <div
+                        class="flex items-center gap-2 bg-white rounded-xl px-3 py-2 shadow-sm border border-slate-200">
+                        <i class="fas fa-globe text-slate-400"></i>
+                        <select id="language-selector"
+                            class="text-sm font-medium text-slate-700 bg-transparent outline-none cursor-pointer">
+                            <option value="fr">🇫🇷 Français</option>
+                            <option value="en">🇬🇧 English</option>
+                        </select>
+                    </div>
+
+                    <!-- Sélecteur de Template -->
+                    <div class="flex items-center gap-1 bg-white rounded-xl p-1 shadow-sm border border-slate-200">
+                        <button id="template-sidebar" class="template-btn active" title="Moderne avec sidebar">
+                            <i class="fas fa-columns"></i>
+                            <span class="hidden sm:inline">Sidebar</span>
+                        </button>
+                        <button id="template-header" class="template-btn" title="Professionnel avec header">
+                            <i class="fas fa-window-maximize"></i>
+                            <span class="hidden sm:inline">Header</span>
+                        </button>
+                        <button id="template-standard" class="template-btn" title="Standard International">
+                            <i class="fas fa-align-left"></i>
+                            <span class="hidden sm:inline">Standard</span>
+                        </button>
+                    </div>
+
+                    <!-- Sélecteur de couleur -->
+                    <div
+                        class="flex items-center gap-2 bg-white rounded-xl px-3 py-2 shadow-sm border border-slate-200">
+                        <span class="text-xs text-slate-500 hidden sm:inline">Couleur:</span>
+                        <div class="flex gap-1">
+                            <button class="color-btn active" data-color="bleu-nuit" style="background: #1e3a8a;"
+                                title="Bleu Nuit"></button>
+                            <button class="color-btn" data-color="gris-anthracite" style="background: #374151;"
+                                title="Gris Anthracite"></button>
+                            <button class="color-btn" data-color="marron-chocolat" style="background: #451a03;"
+                                title="Marron Chocolat"></button>
+                            <button class="color-btn" data-color="vert-foret" style="background: #064e3b;"
+                                title="Vert Forêt"></button>
+                            <button class="color-btn" data-color="bordeaux" style="background: #7f1d1d;"
+                                title="Bordeaux"></button>
+                            <button class="color-btn" data-color="noir-classique" style="background: #000000;"
+                                title="Noir Classique"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="flex items-center gap-3">
+                    <!-- Mode une page -->
+                    <label
+                        class="flex items-center gap-2 bg-white rounded-xl px-3 py-2 shadow-sm border border-slate-200 cursor-pointer">
+                        <input type="checkbox" id="one-page-mode" class="accent-blue-600">
+                        <span class="text-xs font-medium text-slate-600" data-i18n="onePageMode">1 Page Strict</span>
+                    </label>
+
+                    <!-- Bouton Export PDF -->
+                    <button id="btn-export-pdf" class="btn-primary">
+                        <i class="fas fa-download"></i>
+                        <span data-i18n="downloadPdf">Télécharger PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENU PRINCIPAL ==================== -->
+    <main class="max-w-[1920px] mx-auto px-6 py-6">
+        <div class="flex gap-6 items-start">
+
+            <!-- ========== COLONNE GAUCHE : FORMULAIRE ========== -->
+            <div class="w-[520px] flex-shrink-0 space-y-4" id="form-container">
+
+                <!-- Section : Identité -->
+                <div class="form-section" data-section-id="identity">
+                    <div class="section-header bg-gradient-to-r from-blue-600 to-blue-500" data-section="identity">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-user-circle text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionIdentity">Identité</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-chevron-down transition-transform text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-identity">
+                        <!-- Photo -->
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-20 h-20 rounded-full bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative"
+                                id="photo-preview-mini">
+                                <i class="fas fa-camera text-slate-400 text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <label class="input-label" data-i18n="labelPhoto">Photo de profil</label>
+                                <input type="file" id="input-photo" accept="image/*" class="hidden">
+                                <button onclick="document.getElementById('input-photo').click()"
+                                    class="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                                    <i class="fas fa-upload mr-1"></i><span data-i18n="uploadPhoto">Charger une
+                                        photo</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Nom et Titre -->
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <div>
+                                <label class="input-label" data-i18n="labelName">Nom complet</label>
+                                <input type="text" id="input-nom" data-field="nom" placeholder="Jean Dupont"
+                                    class="form-input">
+                            </div>
+                            <div>
+                                <label class="input-label" data-i18n="labelTitle">Titre professionnel</label>
+                                <input type="text" id="input-titre" data-field="titre"
+                                    placeholder="Développeur Full-Stack" class="form-input">
+                            </div>
+                        </div>
+
+                        <!-- Email et Téléphone -->
+                        <div class="grid grid-cols-2 gap-3 mb-3">
+                            <div>
+                                <label class="input-label">Email</label>
+                                <input type="email" id="input-email" data-field="email" placeholder="jean@email.com"
+                                    class="form-input">
+                            </div>
+                            <div>
+                                <label class="input-label" data-i18n="labelPhone">Téléphone</label>
+                                <input type="tel" id="input-tel" data-field="tel" placeholder="+33 6 12 34 56 78"
+                                    class="form-input">
+                            </div>
+                        </div>
+
+                        <!-- Adresse -->
+                        <div class="mb-3">
+                            <label class="input-label" data-i18n="labelAddress">Ville / Pays</label>
+                            <input type="text" id="input-adresse" data-field="adresse" placeholder="Paris, France"
+                                class="form-input">
+                        </div>
+
+                        <!-- Liens -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="input-label">LinkedIn</label>
+                                <input type="url" id="input-linkedin" data-field="linkedin"
+                                    placeholder="linkedin.com/in/..." class="form-input">
+                            </div>
+                            <div>
+                                <label class="input-label">GitHub / Portfolio</label>
+                                <input type="url" id="input-github" data-field="github" placeholder="github.com/..."
+                                    class="form-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section : Résumé -->
+                <div class="form-section" data-section-id="resume">
+                    <div class="section-header bg-gradient-to-r from-indigo-600 to-indigo-500" data-section="resume">
+                        <div class="section-header-left">
+                            <i class="fas fa-user-edit text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionSummary">Résumé Professionnel</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-resume">
+                        <label class="input-label" data-i18n="labelSummaryHint">Décrivez votre profil en 3-5
+                            lignes</label>
+                        <textarea id="input-resume" data-field="resume" rows="4"
+                            placeholder="Professionnel expérimenté avec plus de X années d'expérience dans..."
+                            class="form-input resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Section : Expériences -->
+                <div class="form-section" data-section-id="experiences">
+                    <div class="section-header bg-gradient-to-r from-emerald-600 to-emerald-500"
+                        data-section="experiences">
+                        <div class="section-header-left">
+                            <i class="fas fa-briefcase text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionExperience">Expérience Professionnelle</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-experiences">
+                        <div id="experiences-container" class="space-y-3"></div>
+                        <button id="btn-add-experience"
+                            class="btn-add bg-emerald-50 text-emerald-600 border-emerald-300 hover:bg-emerald-100">
+                            <i class="fas fa-plus mr-2"></i><span data-i18n="addExperience">Ajouter une
+                                expérience</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section : Formation -->
+                <div class="form-section" data-section-id="formations">
+                    <div class="section-header bg-gradient-to-r from-violet-600 to-violet-500"
+                        data-section="formations">
+                        <div class="section-header-left">
+                            <i class="fas fa-graduation-cap text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionEducation">Formation</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-formations">
+                        <div id="formations-container" class="space-y-3"></div>
+                        <button id="btn-add-formation"
+                            class="btn-add bg-violet-50 text-violet-600 border-violet-300 hover:bg-violet-100">
+                            <i class="fas fa-plus mr-2"></i><span data-i18n="addEducation">Ajouter une formation</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section : Projets -->
+                <div class="form-section" data-section-id="projets">
+                    <div class="section-header bg-gradient-to-r from-cyan-600 to-cyan-500" data-section="projets">
+                        <div class="section-header-left">
+                            <i class="fas fa-project-diagram text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionProjects">Projets</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-projets">
+                        <div id="projets-container" class="space-y-3"></div>
+                        <button id="btn-add-projet"
+                            class="btn-add bg-cyan-50 text-cyan-600 border-cyan-300 hover:bg-cyan-100">
+                            <i class="fas fa-plus mr-2"></i><span data-i18n="addProject">Ajouter un projet</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section : Certifications -->
+                <div class="form-section" data-section-id="certifications">
+                    <div class="section-header bg-gradient-to-r from-amber-600 to-amber-500"
+                        data-section="certifications">
+                        <div class="section-header-left">
+                            <i class="fas fa-certificate text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionCertifications">Certifications</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-certifications">
+                        <div id="certifications-container" class="space-y-3"></div>
+                        <button id="btn-add-certification"
+                            class="btn-add bg-amber-50 text-amber-600 border-amber-300 hover:bg-amber-100">
+                            <i class="fas fa-plus mr-2"></i><span data-i18n="addCertification">Ajouter une
+                                certification</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section : Compétences -->
+                <div class="form-section" data-section-id="competences">
+                    <div class="section-header bg-gradient-to-r from-orange-600 to-orange-500"
+                        data-section="competences">
+                        <div class="section-header-left">
+                            <i class="fas fa-tools text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionSkills">Compétences</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-competences">
+                        <div id="competences-container" class="space-y-2"></div>
+                        <button id="btn-add-competence"
+                            class="btn-add bg-orange-50 text-orange-600 border-orange-300 hover:bg-orange-100">
+                            <i class="fas fa-plus mr-2"></i><span data-i18n="addSkill">Ajouter une compétence</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section : Langues -->
+                <div class="form-section" data-section-id="langues">
+                    <div class="section-header bg-gradient-to-r from-rose-600 to-rose-500" data-section="langues">
+                        <div class="section-header-left">
+                            <i class="fas fa-language text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionLanguages">Langues</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-langues">
+                        <div id="langues-container" class="space-y-2"></div>
+                        <button id="btn-add-langue"
+                            class="btn-add bg-rose-50 text-rose-600 border-rose-300 hover:bg-rose-100">
+                            <i class="fas fa-plus mr-2"></i><span data-i18n="addLanguage">Ajouter une langue</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section : Centres d'intérêt -->
+                <div class="form-section" data-section-id="interets">
+                    <div class="section-header bg-gradient-to-r from-pink-600 to-pink-500" data-section="interets">
+                        <div class="section-header-left">
+                            <i class="fas fa-heart text-lg"></i>
+                            <h2 class="font-semibold" data-i18n="sectionInterests">Centres d'intérêt</h2>
+                        </div>
+                        <div class="section-header-right">
+                            <button class="section-move-btn" onclick="moveSection(this, -1)" title="Monter"><i
+                                    class="fas fa-chevron-up"></i></button>
+                            <button class="section-move-btn" onclick="moveSection(this, 1)" title="Descendre"><i
+                                    class="fas fa-chevron-down"></i></button>
+                            <i class="fas fa-chevron-down transition-transform text-sm ml-2"></i>
+                        </div>
+                    </div>
+                    <div class="section-content" id="section-interets">
+                        <label class="input-label" data-i18n="labelInterestsHint">Séparez par des virgules</label>
+                        <input type="text" id="input-interets" data-field="interets"
+                            placeholder="Voyages, Photographie, Sport..." class="form-input">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========== COLONNE DROITE : PRÉVISUALISATION ========== -->
+            <div class="flex-1 flex justify-center">
+                <div class="sticky top-24">
+                    <div class="bg-white rounded-2xl shadow-2xl p-6 overflow-hidden">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="text-sm text-slate-500 font-medium">
+                                <i class="fas fa-eye mr-2"></i><span data-i18n="livePreview">Prévisualisation en temps
+                                    réel</span>
+                            </div>
+                            <div class="text-xs text-slate-400" id="page-indicator">Page 1</div>
+                        </div>
+
+                        <!-- Zone CV A4 -->
+                        <div id="cv-preview-wrapper">
+                            <div id="cv-preview" class="cv-container cv-sidebar theme-bleu-nuit">
+                                <!-- Le contenu sera généré dynamiquement -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Script principal -->
+    <script src="app.js"></script>
+</body>
+
+</html>

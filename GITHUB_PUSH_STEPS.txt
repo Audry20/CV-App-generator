@@ -1,0 +1,79 @@
+Instructions pour pousser le projet sur GitHub
+
+Dépôt distant fourni : https://github.com/Audry20/CV-App-generator.git
+
+1) Vérifier l'état local
+   - Ouvrez un terminal (PowerShell) dans le dossier du projet :
+
+     cd "c:\Users\hp\Documents\Develloper\Money Project\cv real work app"
+
+2) Initialiser git (si ce n'est pas déjà fait)
+
+     git init
+     git add .
+     git commit -m "Initial commit: CV Master Pro"
+
+3) Connecter le dépôt distant (HTTPS)
+
+     git remote add origin https://github.com/Audry20/CV-App-generator.git
+     git branch -M main
+
+4) Gérer l'authentification
+   - Option A (HTTPS + Personal Access Token):
+     • Créez un Personal Access Token (PAT) sur GitHub (Settings → Developer settings → Personal access tokens).
+     • Donnez la portée `repo` (ou les droits nécessaires).
+     • Lors du `git push`, utilisez votre login GitHub comme utilisateur et le PAT comme mot de passe.
+
+   - Option B (SSH):
+     • Générer une clé SSH locale :
+
+         ssh-keygen -t ed25519 -C "your_email@example.com"
+
+     • Copier la clé publique (~/.ssh/id_ed25519.pub) et l'ajouter à GitHub (Settings → SSH and GPG keys).
+     • Remplacer le remote par la version SSH :
+
+         git remote set-url origin git@github.com:Audry20/CV-App-generator.git
+
+5) Pousser vers GitHub
+   - Si le dépôt distant est vide :
+
+       git push -u origin main
+
+   - Si le dépôt distant contient déjà des commits (ou une branche `main`), synchronisez d'abord :
+
+       git fetch origin
+       git pull --rebase origin main
+       git push -u origin main
+
+6) Alternative avec GitHub CLI (plus simple si `gh` installé)
+   - Connexion :
+
+       gh auth login
+
+   - Puis (si le repo n'existe pas encore sous ce compte) :
+
+       gh repo create Audry20/CV-App-generator --public --source=. --remote=origin --push
+
+   - Si le repo existe déjà et que vous avez cloné, simplement :
+
+       git push -u origin main
+
+7) Remarques et bonnes pratiques
+   - Vérifiez `.gitignore` pour exclure fichiers temporaires (ex: node_modules/, .env). Exemple minimal :
+
+       node_modules/
+       .env
+       .DS_Store
+
+   - Si vous obtenez une erreur d'authentification, utilisez `gh auth login` ou recréez un PAT avec les bonnes permissions.
+   - Pour forcer le push (à utiliser avec prudence si vous allez écraser l'historique distant) :
+
+       git push --force origin main
+
+8) Vérifier en ligne
+   - Ouvrez https://github.com/Audry20/CV-App-generator.git dans votre navigateur et vérifiez que les fichiers sont visibles.
+
+9) Si vous voulez que je tente le push depuis cet environnement
+   - Je peux exécuter les commandes ici, mais vous devrez fournir un PAT (ou configurer une clé SSH) dans cet environnement, ou autoriser `gh` à se connecter. Indiquez-moi votre préférence.
+
+Fin.
