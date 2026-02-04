@@ -1,4 +1,7 @@
-Instructions pour pousser le projet sur GitHub
+cd "c:\Users\hp\Documents\Develloper\Money Project\cv real work app"
+ssh-keygen -t ed25519 -C "your_email@example.com" -f $env:USERPROFILE\.ssh\id_ed25519_cvapp
+# Appuyez Entrée pour passphrase vide (ou choisissez une passphrase)
+Get-Content $env:USERPROFILE\.ssh\id_ed25519_cvapp.pubInstructions pour pousser le projet sur GitHub
 
 Dépôt distant fourni : https://github.com/Audry20/CV-App-generator.git
 
